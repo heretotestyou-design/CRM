@@ -28,7 +28,7 @@ npm run build
 | `src/features/overview` | Owner dashboard and demo data |
 | `src/components/ui` | Generated shadcn/ui primitives |
 | `src/lib` | Shared utilities |
-| `supabase/migrations` | Versioned Postgres schema and workspace policies |
+| `supabase` | Supabase CLI configuration, versioned Postgres schema, and workspace policies |
 | `tests` | Tenant isolation tests against embedded Postgres |
 | `.github/workflows/crm.yml` | GitHub Actions checks and Vercel deployment |
 
@@ -36,7 +36,29 @@ npm run build
 
 The initial migration defines workspaces, memberships, customers, projects, and leads. Composite foreign keys keep customer, project, lead, and assignee relationships within the company workspace. Row-level security grants signed-in members read access to their workspaces. Anonymous clients have no access to these tables. Memberships carry a role for future feature-level permissions.
 
-Apply the migration to a Supabase development project with the Supabase CLI before wiring up live data. The migration relies on Supabase Auth for user identity. Cloud database provisioning, login, onboarding, and live writes are pending.
+### Local Supabase
+
+With Docker running, start the project from the repository root. The first start applies the tracked migrations. Open Studio at http://127.0.0.1:54323.
+
+```sh
+npx --yes supabase@3.5.0 start
+```
+
+The dashboard demo still uses bundled sample data. The database starts empty and the migration relies on Supabase Auth for user identity. Login, onboarding, and live writes belong to the application integration.
+
+### Hosted Supabase
+
+For a dedicated hosted Supabase project, sign in, link the project reference, and review the migration plan before applying it.
+
+```sh
+npx --yes supabase@3.5.0 login
+npx --yes supabase@3.5.0 link <project-ref>
+npx --yes supabase@3.5.0 db push --remote --dry-run
+npx --yes supabase@3.5.0 db push --remote
+npx --yes supabase@3.5.0 migration list --remote
+```
+
+Use a separate database or branch for previews once the app reads live records. Keep the database password and Supabase secret key in server-side configuration.
 
 The reference maps the business lifecycle from capture and registration through qualification and quotation, confirmation and transaction, and fulfilment and retention. A customer persists across projects and enquiries. Future quotation/order, invoice and payment, and delivery records should reference that chain within the same workspace. Keep invoice allocation and dispatch as separate stock events. Invoicing reduces sellable stock and dispatch reduces physical stock exactly once. Validate the existing accounting integration before implementing the billing handoff.
 
