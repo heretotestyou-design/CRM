@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/crm-ci-status.html
 
 # next.js
 /.next/

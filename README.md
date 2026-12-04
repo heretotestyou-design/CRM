@@ -67,3 +67,17 @@ The reference maps the business lifecycle from capture and registration through 
 Pull requests and pushes to `main` run linting, type checks, the Postgres isolation test, and a production build. Passing checks gate Vercel previews for same-repository PRs and production deployments for `main`. Forked PRs run checks only. GitHub Actions controls deployments through `vercel.json`.
 
 The repository uses `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as Actions variables and `VERCEL_TOKEN` as an Actions secret. To connect a new Vercel project, create a project-scoped token, configure those three values, and run the **CRM CI/CD** workflow on `main`.
+
+### Animated status and WhatsApp
+
+Each completed CI/CD run publishes the animated `crm-ci-status` HTML artifact. Download it from the run and open it in a browser. The status card uses [Agent Avatars](https://github.com/jamesalmeida/agent-avatars) and reflects the check and deployment outcomes.
+
+WhatsApp alerts are optional and fire for pushes and manual runs on `main`. They send text with the check and deployment results and a link to the run. Before enabling them, follow [Meta’s Groups API setup](https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/get-started) to create an API group with an eligible Official Business Account and Cloud API number. The group invite link is different from the API group ID.
+
+Set these GitHub Actions secrets:
+
+- `WHATSAPP_ACCESS_TOKEN` with `whatsapp_business_messaging` access for the sender
+- `WHATSAPP_PHONE_NUMBER_ID` for the Cloud API sender
+- `WHATSAPP_GROUP_ID` from the Groups API
+
+Set the repository Actions variable `WHATSAPP_STATUS_ENABLED` to `true` when the group is ready to receive alerts.

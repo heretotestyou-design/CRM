@@ -76,3 +76,41 @@ jobs:
           url=$(vercel deploy --prebuilt "${flags[@]}" --token="$VERCEL_TOKEN")
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "[Open Vercel deployment]($url)" >> "$GITHUB_STEP_SUMMARY"
+
+  report:
+    name: Report CRM release status
+    needs: [check, deploy]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CHECK_RESULT: ${{ needs.check.result }}
+      DEPLOY_RESULT: ${{ needs.deploy.result }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Render Agent Avatars status card
+        run: node .github/scripts/render-ci-avatar.mjs
+      - name: Upload animated status card
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: crm-ci-status
+          path: crm-ci-status.html
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Send status to WhatsApp
+        if: >-
+          !cancelled() && github.ref == 'refs/heads/main' &&
+          github.event_name != 'pull_request' && vars.WHATSAPP_STATUS_ENABLED == 'true'
+        env:
+          WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN }}
+          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
+          WHATSAPP_GROUP_ID: ${{ secrets.WHATSAPP_GROUP_ID }}
+        run: node .github/scripts/notify-whatsapp.mjs
