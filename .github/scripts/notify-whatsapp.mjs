@@ -2,8 +2,8 @@ const {
   WHATSAPP_ACCESS_TOKEN,
   WHATSAPP_PHONE_NUMBER_ID,
   WHATSAPP_GROUP_ID,
-  CHECK_RESULT,
-  DEPLOY_RESULT,
+  WHATSAPP_TEMPLATE_NAME,
+  WHATSAPP_TEMPLATE_LANGUAGE,
   GITHUB_REPOSITORY,
   GITHUB_RUN_ID,
   GITHUB_RUN_ATTEMPT,
@@ -25,10 +25,11 @@ const response = await fetch(`https://graph.facebook.com/v27.0/${WHATSAPP_PHONE_
     messaging_product: "whatsapp",
     recipient_type: "group",
     to: WHATSAPP_GROUP_ID.trim(),
-    type: "text",
-    text: {
-      preview_url: false,
-      body: `Ceramica CRM CI/CD · main\nChecks: ${CHECK_RESULT}\nVercel: ${DEPLOY_RESULT}\n${runUrl}`,
+    type: "template",
+    template: {
+      name: WHATSAPP_TEMPLATE_NAME || "ceramica_preview_deployment",
+      language: { code: WHATSAPP_TEMPLATE_LANGUAGE || "en_US" },
+      components: [{ type: "body", parameters: [{ type: "text", text: runUrl }] }],
     },
   }),
   signal: AbortSignal.timeout(15_000),
@@ -37,6 +38,6 @@ const response = await fetch(`https://graph.facebook.com/v27.0/${WHATSAPP_PHONE_
 const result = await response.json().catch(() => null);
 if (!response.ok || !result?.messages?.[0]?.id) {
   const code = Number.isInteger(result?.error?.code) ? `, Meta code ${result.error.code}` : "";
-  throw new Error(`WhatsApp did not accept the status message (HTTP ${response.status}${code}).`);
+  throw new Error(`WhatsApp did not accept the preview deployment alert (HTTP ${response.status}${code}).`);
 }
-console.log("WhatsApp accepted the status message.");
+console.log("WhatsApp accepted the preview deployment alert.");

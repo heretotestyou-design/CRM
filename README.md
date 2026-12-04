@@ -72,12 +72,16 @@ The repository uses `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as Actions variables
 
 Each completed CI/CD run publishes the animated `crm-ci-status` HTML artifact. Download it from the run and open it in a browser. The status card uses [Agent Avatars](https://github.com/jamesalmeida/agent-avatars) and reflects the check and deployment outcomes.
 
-WhatsApp alerts are optional and fire for pushes and manual runs on `main`. They send text with the check and deployment results and a link to the run. Before enabling them, follow [Meta’s Groups API setup](https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/get-started) to create an API group with an eligible Official Business Account and Cloud API number. The group invite link is different from the API group ID.
+Optional WhatsApp alerts go to the development team just before a same-repository PR preview is uploaded to Vercel. The alert links to the Actions run. A messaging error leaves the deployment running.
 
-Set these GitHub Actions secrets:
+Before enabling alerts, create a team-only API group using an eligible Official Business Account and Cloud API number. Follow [Meta’s Groups API setup](https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/get-started). Use an approved group template so alerts can go out at any time. Meta may charge per delivered recipient. See [Meta’s pricing](https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/pricing).
+
+Create a template named `ceramica_preview_deployment` in `en_US` with one positional body parameter. Example body: `Ceramica CRM preview deployment is starting. Track the GitHub Actions run at {{1}} for deployment progress.` Set `WHATSAPP_TEMPLATE_NAME` or `WHATSAPP_TEMPLATE_LANGUAGE` as Actions variables if they differ.
+
+Set these GitHub Actions secrets in the `preview` environment:
 
 - `WHATSAPP_ACCESS_TOKEN` with `whatsapp_business_messaging` access for the sender
 - `WHATSAPP_PHONE_NUMBER_ID` for the Cloud API sender
 - `WHATSAPP_GROUP_ID` from the Groups API
 
-Set the repository Actions variable `WHATSAPP_STATUS_ENABLED` to `true` when the group is ready to receive alerts.
+Set the Actions variable `WHATSAPP_STATUS_ENABLED` to `true` in the `preview` environment when the group is ready to receive alerts.

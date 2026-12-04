@@ -55,8 +55,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Build and deploy
-        id: vercel
+      - name: Build for Vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           TARGET: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
@@ -73,6 +72,25 @@ jobs:
           if [[ "$TARGET" == "production" ]]; then flags+=(--prod); fi
           vercel pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
           vercel build "${flags[@]}" --token="$VERCEL_TOKEN"
+      - name: Notify the development team on WhatsApp
+        if: github.event_name == 'pull_request' && vars.WHATSAPP_STATUS_ENABLED == 'true'
+        continue-on-error: true
+        env:
+          WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN }}
+          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
+          WHATSAPP_GROUP_ID: ${{ secrets.WHATSAPP_GROUP_ID }}
+          WHATSAPP_TEMPLATE_NAME: ${{ vars.WHATSAPP_TEMPLATE_NAME }}
+          WHATSAPP_TEMPLATE_LANGUAGE: ${{ vars.WHATSAPP_TEMPLATE_LANGUAGE }}
+        run: node .github/scripts/notify-whatsapp.mjs
+      - name: Upload deployment to Vercel
+        id: vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          TARGET: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+        shell: bash
+        run: |
+          flags=()
+          if [[ "$TARGET" == "production" ]]; then flags+=(--prod); fi
           url=$(vercel deploy --prebuilt "${flags[@]}" --token="$VERCEL_TOKEN")
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "[Open Vercel deployment]($url)" >> "$GITHUB_STEP_SUMMARY"
@@ -105,12 +123,3 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           overwrite: true
-      - name: Send status to WhatsApp
-        if: >-
-          !cancelled() && github.ref == 'refs/heads/main' &&
-          github.event_name != 'pull_request' && vars.WHATSAPP_STATUS_ENABLED == 'true'
-        env:
-          WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN }}
-          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
-          WHATSAPP_GROUP_ID: ${{ secrets.WHATSAPP_GROUP_ID }}
-        run: node .github/scripts/notify-whatsapp.mjs
