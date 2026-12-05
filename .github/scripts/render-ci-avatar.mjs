@@ -47,9 +47,13 @@ writeFileSync("crm-ci-status.html", `<!doctype html>
 </html>
 `);
 
-if (process.env.GITHUB_STEP_SUMMARY) {
-  writeFileSync(process.env.GITHUB_STEP_SUMMARY,
-    `## ${status.title}\n\n- Checks: ${check}\n- Vercel: ${deploy}\n\nDownload **crm-ci-status** from this run’s artifacts and open the HTML for the animated card.\n`,
+const { GITHUB_STEP_SUMMARY, GITHUB_REPOSITORY, GITHUB_SHA } = process.env;
+if (GITHUB_STEP_SUMMARY) {
+  const avatarImage = GITHUB_REPOSITORY && GITHUB_SHA
+    ? `![CI avatar](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/.github/assets/ci-avatars/${status.mood}.gif)\n\n`
+    : "";
+  writeFileSync(GITHUB_STEP_SUMMARY,
+    `## ${status.title}\n\n${avatarImage}- Checks: ${check}\n- Vercel: ${deploy}\n\nDownload **crm-ci-status** from this run’s artifacts for the standalone HTML card.\n`,
     { flag: "a" },
   );
 }
