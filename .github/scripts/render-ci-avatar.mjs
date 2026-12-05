@@ -12,7 +12,7 @@ const status = check === "Passed" && deploy === "Passed"
   ? { title: "Deployment passed", mood: "happy", color: "teal" }
   : check === "Passed" && deploy === "Skipped"
     ? { title: "Checks passed", mood: "focused", color: "ocean" }
-    : { title: "Release needs attention", mood: "sorry", color: "clay" };
+    : { title: "Release needs attention", mood: "surprised", color: "clay" };
 
 const avatar = renderToStaticMarkup(createElement(AgentAvatar, {
   mood: status.mood,
@@ -49,8 +49,11 @@ writeFileSync("crm-ci-status.html", `<!doctype html>
 
 const { GITHUB_STEP_SUMMARY, GITHUB_REPOSITORY, GITHUB_SHA } = process.env;
 if (GITHUB_STEP_SUMMARY) {
-  const avatarImage = GITHUB_REPOSITORY && GITHUB_SHA
-    ? `![CI avatar](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/.github/assets/ci-avatars/${status.mood}.gif)\n\n`
+  const avatarUrl = GITHUB_REPOSITORY && GITHUB_SHA
+    ? `https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/.github/assets/ci-avatars/${status.mood}.gif`
+    : "";
+  const avatarImage = avatarUrl
+    ? `<img src="${avatarUrl}" alt="CI avatar" width="144" height="144">\n\n[Open the animated GIF](${avatarUrl})\n\n`
     : "";
   writeFileSync(GITHUB_STEP_SUMMARY,
     `## ${status.title}\n\n${avatarImage}- Checks: ${check}\n- Vercel: ${deploy}\n\nDownload **crm-ci-status** from this run’s artifacts for the standalone HTML card.\n`,
