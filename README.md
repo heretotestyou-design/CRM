@@ -70,7 +70,7 @@ The repository uses `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as Actions variables
 
 ### Animated status and WhatsApp
 
-Each completed CI/CD run shows an animated avatar in its GitHub Actions Summary. The avatar reflects the check and deployment outcomes. Use **Open the animated GIF** to view it directly if GitHub pauses animation. Download the `crm-ci-status` artifact to open the standalone HTML card in a browser. Both versions use [Agent Avatars](https://github.com/jamesalmeida/agent-avatars).
+Each completed CI/CD run shows an animated avatar in its GitHub Actions summary. Select the avatar to open the full-size WebP. The `crm-ci-status` artifact contains the animation and a standalone HTML card. Both use [Agent Avatars](https://github.com/jamesalmeida/agent-avatars).
 
 Optional WhatsApp alerts go to the development team just before a same-repository PR preview is uploaded to Vercel. The alert links to the Actions run. A messaging error leaves the deployment running.
 

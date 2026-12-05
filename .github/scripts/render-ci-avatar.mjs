@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { copyFileSync, writeFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AgentAvatar, agentAvatarCss } from "@jamesalmeida/agent-avatars";
@@ -14,11 +14,15 @@ const status = check === "Passed" && deploy === "Passed"
     ? { title: "Checks passed", mood: "focused", color: "ocean" }
     : { title: "Release needs attention", mood: "surprised", color: "clay" };
 
+const animationFile = `${status.mood}.webp`;
+const animationSource = new URL(`../assets/ci-avatars/${animationFile}`, import.meta.url);
+copyFileSync(animationSource, "crm-ci-avatar.webp");
+
 const avatar = renderToStaticMarkup(createElement(AgentAvatar, {
   mood: status.mood,
   color: status.color,
   shape: "squircle",
-  size: 96,
+  size: 160,
 }));
 
 writeFileSync("crm-ci-status.html", `<!doctype html>
@@ -29,8 +33,9 @@ writeFileSync("crm-ci-status.html", `<!doctype html>
   <title>Ceramica CRM CI/CD status</title>
   <style>
     ${agentAvatarCss}
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #eff5f7; color: #142a40; font: 1rem system-ui, sans-serif; }
-    main { width: min(28rem, calc(100% - 4rem)); box-sizing: border-box; padding: 2rem; text-align: center; background: white; border: 1px solid #dce6ed; border-radius: 1rem; }
+    :root { color-scheme: light dark; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; color: CanvasText; font: 1rem system-ui, sans-serif; }
+    main { width: min(28rem, calc(100% - 4rem)); box-sizing: border-box; padding: 2rem; text-align: center; }
     h1 { margin: 0.75rem 0; font-size: 1.5rem; }
     p { margin: 0.25rem 0; }
   </style>
@@ -50,13 +55,14 @@ writeFileSync("crm-ci-status.html", `<!doctype html>
 const { GITHUB_STEP_SUMMARY, GITHUB_REPOSITORY, GITHUB_SHA } = process.env;
 if (GITHUB_STEP_SUMMARY) {
   const avatarUrl = GITHUB_REPOSITORY && GITHUB_SHA
-    ? `https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/.github/assets/ci-avatars/${status.mood}.gif`
+    ? `https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/.github/assets/ci-avatars/${animationFile}`
     : "";
+  // GitHub adds a placeholder background when both image dimensions are specified.
   const avatarImage = avatarUrl
-    ? `<img src="${avatarUrl}" alt="CI avatar" width="144" height="144">\n\n[Open the animated GIF](${avatarUrl})\n\n`
+    ? `<a href="${avatarUrl}"><img src="${avatarUrl}" alt="Open CI avatar animation" width="160"></a>\n\n`
     : "";
   writeFileSync(GITHUB_STEP_SUMMARY,
-    `## ${status.title}\n\n${avatarImage}- Checks: ${check}\n- Vercel: ${deploy}\n\nDownload **crm-ci-status** from this run’s artifacts for the standalone HTML card.\n`,
+    `## ${status.title}\n\n${avatarImage}- Checks: ${check}\n- Vercel: ${deploy}\n\nDownload **crm-ci-status** for the animation and standalone HTML card.\n`,
     { flag: "a" },
   );
 }

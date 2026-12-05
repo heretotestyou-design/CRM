@@ -13,6 +13,7 @@
 # testing
 /coverage
 /crm-ci-status.html
+/crm-ci-avatar.webp
 
 # next.js
 /.next/
