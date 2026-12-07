@@ -251,13 +251,13 @@ export function AppShell({ brand, section, title, navigation, activeItem, onNavi
 
   return (
     <ThemePortal.Provider value={portal}>
-      <div data-shell-theme={theme} data-shell-sidebar-mode={sidebarMode} className={cn("app-shell flex min-h-dvh bg-background text-foreground print:block", className)}>
+      <div data-shell-theme={theme} data-shell-sidebar-mode={sidebarMode} className={cn("app-shell flex h-dvh overflow-hidden bg-background text-foreground print:block print:h-auto print:overflow-visible", className)}>
         <a href={`#${mainId}`} className="sr-only z-40 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 print:hidden">Skip to content</a>
-        <aside id={sidebarId} data-shell-sidebar className="sticky top-0 hidden h-dvh shrink-0 border-r border-sidebar-border md:block print:hidden">
+        <aside id={sidebarId} data-shell-sidebar className="hidden h-full shrink-0 border-r border-sidebar-border md:block print:hidden">
           <Sidebar {...sidebar} />
         </aside>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex h-16 min-w-0 items-center gap-2 border-b bg-background px-4 sm:gap-3 sm:px-6 print:hidden">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col print:block">
+          <header className="relative z-20 flex h-16 min-w-0 shrink-0 items-center gap-2 border-b bg-background px-4 sm:gap-3 sm:px-6 print:hidden">
             <Button type="button" variant="outline" size="icon" onClick={() => setSidebarMode(expanded ? "rail" : "expanded")}
               aria-expanded={expanded} aria-controls={sidebarId} aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"} className={cn(iconButton, "hidden md:inline-flex")}>
               {expanded ? <PanelLeft aria-hidden="true" /> : <PanelLeftOpen aria-hidden="true" />}
@@ -286,7 +286,7 @@ export function AppShell({ brand, section, title, navigation, activeItem, onNavi
             {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
             <ThemeMenu theme={theme} container={portal} />
           </header>
-          <main id={mainId} tabIndex={-1} className="min-w-0 flex-1 outline-none">{children}</main>
+          <main id={mainId} tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain outline-none print:overflow-visible">{children}</main>
         </div>
         <div ref={setPortal} className="print:hidden" data-shell-portal />
       </div>
