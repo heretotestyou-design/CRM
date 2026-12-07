@@ -4,6 +4,8 @@ import { Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useAppShellPortal } from "@/components/app-shell/app-shell";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Input } from "@/components/ui/input";
 import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { dateLabel, money, quoteTotal, salesStages, subtotal, type Lead, type Quote, type QuoteItem, type Stage } from "./sales-data";
@@ -47,16 +49,26 @@ export function LeadForm({ lead, today, onSave }: { lead?: Lead; today: string; 
           <label className="grid gap-1.5 font-medium">Phone<Input className={fieldClass} type="tel" name="phone" minLength={7} maxLength={24} pattern="\+?[0-9 ]{7,23}" defaultValue={lead?.phone} /></label>
           <label className="grid gap-1.5 font-medium">Email<Input className={fieldClass} type="email" name="email" defaultValue={lead?.email} /></label>
           <label className="grid gap-1.5 font-medium">Source
-            <select className={`${fieldClass} border`} name="source" defaultValue={lead?.source ?? "Walk-in"}>
+            <NativeSelect name="source" defaultValue={lead?.source ?? "Walk-in"}>
               {["Walk-in", "Meta Ads", "Google Ads", "Site visit", "Referral"].map((source) => <option key={source}>{source}</option>)}
-            </select>
+            </NativeSelect>
           </label>
           <label className="grid gap-1.5 font-medium">Stage
-            <select className={`${fieldClass} border`} value={stage} onChange={(event) => setStage(event.target.value as Stage)}>
+            <NativeSelect value={stage} onChange={(event) => setStage(event.target.value as Stage)}>
               {salesStages.map((option) => <option key={option}>{option}</option>)}
-            </select>
+            </NativeSelect>
           </label>
-          <label className="grid gap-1.5 font-medium">Follow-up date<Input className={fieldClass} type="date" name="followUp" defaultValue={lead?.followUp ?? today} /></label>
+          <div className="grid gap-1.5">
+            <label htmlFor="lead-follow-up" className="font-medium">Follow-up date</label>
+            <DatePicker
+              id="lead-follow-up"
+              name="followUp"
+              defaultValue={lead?.followUp ?? today}
+              today={today}
+              container={portal}
+              calendarLabel="Follow-up calendar"
+            />
+          </div>
           <label className="grid gap-1.5 font-medium">Next action<Input className={fieldClass} name="nextAction" defaultValue={lead?.nextAction} /></label>
         </div>
         <div className="grid gap-1.5 font-medium">
@@ -116,10 +128,10 @@ export function QuoteForm({ leads, onSave }: { leads: Lead[]; onSave: (quote: Om
       <form onSubmit={submit} className="grid gap-4">
         <div className="grid gap-1.5 font-medium">
           <label htmlFor="quotation-lead">Lead</label>
-          <select className={`${fieldClass} border`} id="quotation-lead" name="lead" required defaultValue="">
+          <NativeSelect id="quotation-lead" name="lead" required defaultValue="">
             <option value="" disabled>Select an active lead</option>
             {leads.map((lead) => <option value={lead.id} key={lead.id}>{lead.name} · {lead.project}</option>)}
-          </select>
+          </NativeSelect>
         </div>
         {items.map((item, index) => (
           <fieldset className="grid min-w-0 grid-cols-2 gap-2 rounded-lg border p-3 sm:grid-cols-[1fr_84px_110px_auto]" key={item.key}>
