@@ -55,7 +55,7 @@ jobs:
       name: ${{ (github.event_name == 'pull_request' || inputs.preview) && 'preview' || 'production' }}
       url: ${{ steps.vercel.outputs.url }}
     concurrency:
-      group: vercel-${{ github.event.pull_request.number || (inputs.preview && github.ref_name) || 'production' }}
+      group: vercel-${{ (github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number)) || (inputs.preview && format('preview-{0}', github.ref_name)) || 'production' }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' || inputs.preview == true }}
     env:
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
