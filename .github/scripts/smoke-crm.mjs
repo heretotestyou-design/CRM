@@ -57,6 +57,17 @@ for (const [path, markup] of [["/", html], ["/sign-in", signIn]]) {
   assert.match(markup, /id="password"/, `Expected password field on ${path}.`);
 }
 
+const sales = await request("/sales");
+if ([303, 307, 308].includes(sales.status)) {
+  assert.equal(new URL(sales.headers.get("location") ?? "/", base).pathname, "/sign-in");
+  await sales.body?.cancel();
+} else {
+  assert.equal(sales.status, 200, "Expected a sign-in redirect for the sample sales workspace.");
+  const markup = await sales.text();
+  assert.match(markup, /http-equiv="refresh" content="[^"]*url=\/sign-in"/i);
+  assert.ok(!markup.includes("Aarav Builders"), "Sample leads should load after sign-in.");
+}
+
 const assets = [...html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+?\.(?:js|css)(?:\?[^"]*)?)"/g)].map((match) => match[1]);
 for (const [extension, contentType] of [["js", /javascript/i], ["css", /text\/css/i]]) {
   const asset = assets.find((path) => new URL(path, base).pathname.endsWith(`.${extension}`));

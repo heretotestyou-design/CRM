@@ -1,0 +1,111 @@
+.app-shell {
+  color-scheme: light dark;
+  --background: light-dark(#fff, #0a0a0a);
+  --foreground: light-dark(#171717, #fafafa);
+  --card: light-dark(#fff, #171717);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: light-dark(#171717, #e5e5e5);
+  --primary-foreground: light-dark(#fafafa, #171717);
+  --secondary: light-dark(#f5f5f5, #262626);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: light-dark(#595959, #a3a3a3);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --destructive: light-dark(#b91c1c, #fca5a5);
+  --border: light-dark(#e5e5e5, #2e2e2e);
+  --input: light-dark(#dedede, #343434);
+  --ring: light-dark(#737373, #a3a3a3);
+  --sidebar: light-dark(#fafafa, #171717);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --shell-sidebar-width: 15.5rem;
+  --shell-rail-width: 4.5rem;
+  --shell-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --shell-drawer-in: 280ms;
+  --shell-drawer-out: 200ms;
+}
+
+.app-shell[data-shell-theme="light"] {
+  color-scheme: light;
+}
+
+.app-shell[data-shell-theme="dark"] {
+  color-scheme: dark;
+}
+
+.app-shell [data-shell-sidebar] {
+  width: var(--shell-sidebar-width);
+}
+
+@media (width < 80rem) {
+  .app-shell[data-shell-sidebar-mode="auto"] [data-shell-sidebar] {
+    width: var(--shell-rail-width);
+  }
+
+  .app-shell[data-shell-sidebar-mode="auto"] [data-shell-sidebar] [data-shell-label] {
+    display: none;
+  }
+
+  .app-shell[data-shell-sidebar-mode="auto"] [data-shell-sidebar] :is([data-shell-item], [data-shell-identity]) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .app-shell[data-shell-sidebar-mode="auto"] [data-shell-sidebar] [data-shell-nested] {
+    margin-inline-start: 0;
+    border: 0;
+    padding-inline-start: 0;
+  }
+}
+
+.app-shell[data-shell-sidebar-mode="rail"] [data-shell-sidebar] {
+  width: var(--shell-rail-width);
+}
+
+.app-shell[data-shell-sidebar-mode="rail"] [data-shell-sidebar] [data-shell-label] {
+  display: none;
+}
+
+.app-shell[data-shell-sidebar-mode="rail"] [data-shell-sidebar] :is([data-shell-item], [data-shell-identity]) {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.app-shell[data-shell-sidebar-mode="rail"] [data-shell-sidebar] [data-shell-nested] {
+  margin-inline-start: 0;
+  border: 0;
+  padding-inline-start: 0;
+}
+
+.app-shell [data-slot="sheet-overlay"] {
+  background: rgb(0 0 0 / 58%);
+  backdrop-filter: none;
+}
+
+.app-shell [data-slot="sheet-overlay"],
+.app-shell [data-slot="sheet-content"] {
+  animation-timing-function: var(--shell-ease-out);
+  animation-duration: var(--shell-drawer-in);
+}
+
+.app-shell :is([data-slot="sheet-overlay"], [data-slot="sheet-content"])[data-state="closed"] {
+  animation-duration: var(--shell-drawer-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell :is([data-slot="sheet-overlay"], [data-slot="sheet-content"], [data-slot="dropdown-menu-content"]) {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media print {
+  .app-shell {
+    color-scheme: light;
+  }
+}

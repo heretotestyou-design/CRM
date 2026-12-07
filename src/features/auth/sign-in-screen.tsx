@@ -1,16 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Grid2X2, LockKeyhole, Moon, Sun } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Grid2X2, Moon, Sun } from "lucide-react";
 import DotGrid from "@/components/backgrounds/dot-grid";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { salesSampleAccount } from "./sample-account";
+import { signInSalesSample } from "./sample-actions";
 import styles from "./sign-in.module.css";
 
 export function SignInScreen() {
   const [dark, setDark] = useState(true);
+  const [email, setEmail] = useState<string>(salesSampleAccount.email);
+  const [password, setPassword] = useState<string>(salesSampleAccount.password);
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, submit, pending] = useActionState(signInSalesSample, null);
+  const PasswordIcon = showPassword ? EyeOff : Eye;
   return (
     <div className={`${styles.screen} ${dark ? "dark" : ""} relative isolate flex min-h-dvh flex-col overflow-hidden bg-background text-foreground`}>
       <div aria-hidden="true" className={styles.glow} />
@@ -71,27 +78,40 @@ export function SignInScreen() {
         <Card className={`${styles.card} w-full max-w-[30rem] gap-7 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(9)]`}>
           <CardHeader className="gap-2">
             <h2 className="text-[1.85rem] leading-tight font-semibold tracking-[-0.045em]">Sign in</h2>
-            <CardDescription className="text-[0.9375rem] leading-relaxed">Use your work email to access your workspace.</CardDescription>
+            <CardDescription className="text-[0.9375rem] leading-relaxed">Try the Sales Person workspace with the sample account.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <fieldset disabled aria-describedby="sign-in-availability" className="min-w-0 space-y-5">
-              <legend className="sr-only">Workspace credentials</legend>
+          <CardContent>
+            <form action={submit} className="space-y-5" aria-describedby="sample-sign-in">
               <div className="space-y-2">
-                <label htmlFor="work-email" className="text-sm font-medium">Work email</label>
-                <Input id="work-email" type="email" autoComplete="username" placeholder="you@company.com" className={styles.field} />
+                <label htmlFor="work-email" className="text-sm font-medium">Sample email</label>
+                <Input id="work-email" name="email" type="email" autoComplete="off" required value={email} onChange={(event) => setEmail(event.target.value)} className={styles.field} />
               </div>
               <div className="space-y-2">
-                <label htmlFor="password" className="text-sm font-medium">Password</label>
-                <Input id="password" type="password" autoComplete="current-password" placeholder="Your password" className={styles.field} />
+                <label htmlFor="password" className="text-sm font-medium">Sample password</label>
+                <div className="relative">
+                  <Input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="off" required value={password} onChange={(event) => setPassword(event.target.value)} className={`${styles.field} pr-12!`} />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute inset-y-0 right-0 size-12 text-muted-foreground"
+                    onClick={() => setShowPassword((visible) => !visible)}
+                  >
+                    <PasswordIcon aria-hidden="true" />
+                  </Button>
+                </div>
               </div>
-              <Button type="button" disabled className="mt-1 h-12 w-full justify-center gap-2 disabled:opacity-75">
-                Sign in <ArrowRight aria-hidden="true" data-icon="inline-end" />
+              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+              <Button type="submit" disabled={pending} className="h-12 w-full justify-center gap-2">
+                {pending ? "Signing in…" : "Sign in"} <ArrowRight aria-hidden="true" data-icon="inline-end" />
               </Button>
-            </fieldset>
-            <p id="sign-in-availability" className={styles.availability}>
-              <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.7} />
-              Workspace sign-in is being set up.
-            </p>
+              <p id="sample-sign-in" className={styles.availability}>
+                <span>
+                  Sample account. Use <strong>{salesSampleAccount.email}</strong> and <strong>{salesSampleAccount.password}</strong>.
+                </span>
+              </p>
+            </form>
           </CardContent>
         </Card>
       </main>

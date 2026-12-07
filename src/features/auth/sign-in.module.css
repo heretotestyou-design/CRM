@@ -246,8 +246,9 @@
   line-height: 1.5;
 }
 
-.availability svg {
-  color: var(--brand-ink);
+.availability strong {
+  font-weight: 600;
+  color: var(--foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {
