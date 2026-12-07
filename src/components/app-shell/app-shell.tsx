@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ChevronRight, Layers3, Menu, Monitor, Moon, PanelLeft, PanelLeftOpen, Sun, SunMoon } from "lucide-react";
 import {
-  createContext, useContext, useEffect, useId, useState, useSyncExternalStore,
+  createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { Button } from "@/components/ui/button";
@@ -230,6 +230,15 @@ export function AppShell({ brand, section, title, navigation, activeItem, onNavi
   const expanded = sidebarMode === "expanded" || (sidebarMode === "auto" && wide);
   const sidebarId = useId();
   const mainId = useId();
+  const shellRef = useRef<HTMLDivElement>(null);
+
+  // Cached routes can keep a hidden shell mounted after navigation.
+  useLayoutEffect(() => {
+    const shell = shellRef.current;
+    if (!shell) return;
+    shell.dataset.shellActive = "";
+    return () => { delete shell.dataset.shellActive; };
+  }, []);
 
   useEffect(() => {
     const media = window.matchMedia(desktopViewport);
@@ -251,7 +260,7 @@ export function AppShell({ brand, section, title, navigation, activeItem, onNavi
 
   return (
     <ThemePortal.Provider value={portal}>
-      <div data-shell-theme={theme} data-shell-sidebar-mode={sidebarMode} className={cn("app-shell flex h-dvh overflow-hidden bg-background text-foreground print:block print:h-auto print:overflow-visible", className)}>
+      <div ref={shellRef} data-shell-theme={theme} data-shell-sidebar-mode={sidebarMode} className={cn("app-shell flex h-dvh overflow-hidden bg-background text-foreground print:block print:h-auto print:overflow-visible", className)}>
         <a href={`#${mainId}`} className="sr-only z-40 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 print:hidden">Skip to content</a>
         <aside id={sidebarId} data-shell-sidebar className="hidden h-full shrink-0 border-r border-sidebar-border md:block print:hidden">
           <Sidebar {...sidebar} />
@@ -286,7 +295,7 @@ export function AppShell({ brand, section, title, navigation, activeItem, onNavi
             {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
             <ThemeMenu theme={theme} container={portal} />
           </header>
-          <main id={mainId} tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain outline-none print:overflow-visible">{children}</main>
+          <main id={mainId} tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-auto overscroll-none outline-none print:overflow-visible">{children}</main>
         </div>
         <div ref={setPortal} className="print:hidden" data-shell-portal />
       </div>

@@ -1,5 +1,9 @@
+.app-shell.sales-shell,
+html:has(.app-shell.sales-shell[data-shell-active]) {
+  --shell-background: light-dark(#f8f7f5, #121111);
+}
+
 .sales-shell {
-  --background: light-dark(#f8f7f5, #121111);
   --card: light-dark(#fff, #1a1919);
   --sidebar: light-dark(#f4f1ed, #181616);
   --border: light-dark(#e7e1da, #302a27);
