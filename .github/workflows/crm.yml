@@ -45,9 +45,9 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           node .github/scripts/smoke-crm.mjs || { cat "$RUNNER_TEMP/crm-start.log"; exit 1; }
 
-      - name: Install Chromium for UI tests
-        run: npx --no-install playwright install --with-deps chromium --only-shell
       - name: Check UI behavior and accessibility
+        env:
+          PLAYWRIGHT_CHROMIUM_CHANNEL: chrome
         run: npm run test:ui
 
   deploy:

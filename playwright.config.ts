@@ -11,6 +11,7 @@ export default defineConfig({
   use: {
     baseURL,
     browserName: "chromium",
+    channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL,
   },
   webServer: externalURL ? undefined : {
     command: "npm run start -- --hostname 127.0.0.1 --port 4315",
