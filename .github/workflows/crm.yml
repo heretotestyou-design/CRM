@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   check:
-    name: Lint, types, database tests and build
+    name: Code quality
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,16 +30,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm audit --audit-level=high
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - name: Lint React, Next.js, and TypeScript with zero warnings
+        run: npm run lint
+      - name: Check TypeScript types
+        run: npm run typecheck
+      - name: Run database tests
+        run: npm test
+      - name: Build production app
+        run: npm run build
       - name: Smoke test production build
         run: |
           node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4315 > "$RUNNER_TEMP/crm-start.log" 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           node .github/scripts/smoke-crm.mjs || { cat "$RUNNER_TEMP/crm-start.log"; exit 1; }
+
+      - name: Install Chromium for UI tests
+        run: npx --no-install playwright install --with-deps chromium --only-shell
+      - name: Check UI behavior and accessibility
+        run: npm run test:ui
 
   deploy:
     name: Deploy to Vercel

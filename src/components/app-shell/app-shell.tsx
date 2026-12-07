@@ -191,7 +191,7 @@ function Sidebar({
         {brand.logo ?? <Layers3 />}
       </span>
       <span data-shell-label className="min-w-0">
-        <span className="block truncate text-sm font-semibold leading-tight">{brand.name}</span>
+        <span className="block truncate text-sm font-semibold leading-tight">{brand.name}</span>{" "}
         {brand.workspace && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{brand.workspace}</span>}
       </span>
     </>
@@ -201,7 +201,7 @@ function Sidebar({
     <div className="flex h-full min-h-0 flex-col gap-4 bg-sidebar text-sidebar-foreground">
       <div className="shrink-0 px-3 pt-3">
         {brand.href
-          ? <Link data-shell-identity href={brand.href} aria-label={brand.name} title={brand.name} className={identityClass}>{identity}</Link>
+          ? <Link data-shell-identity href={brand.href} aria-label={[brand.name, brand.workspace].filter(Boolean).join(" ")} title={brand.name} className={identityClass}>{identity}</Link>
           : <div data-shell-identity className={identityClass}>{identity}</div>}
       </div>
       <nav aria-label="Workspace navigation" className="min-h-0 flex-1 overflow-y-auto px-3 pb-2">

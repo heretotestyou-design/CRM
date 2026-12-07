@@ -61,7 +61,7 @@ function LeadTable({ leads, today, onOpen }: { leads: Lead[]; today: string; onO
         {leads.map((lead) => (
           <TableRow key={lead.id}>
             <TableCell className="py-1 pl-3 sm:pl-5">
-              <button type="button" onClick={() => onOpen(lead.id)} aria-label={lead.name} className="block min-h-11 rounded-sm py-2 text-left whitespace-normal hover:text-primary sm:py-2.5">
+              <button type="button" onClick={() => onOpen(lead.id)} className="block min-h-11 rounded-sm py-2 text-left whitespace-normal hover:text-primary sm:py-2.5">
                 <span className="block font-semibold">{lead.name}</span>
                 <span className="mt-1 block text-xs text-muted-foreground">{lead.project} · {lead.id}</span>
               </button>
