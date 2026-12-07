@@ -60,7 +60,6 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
-      VERCEL_SCOPE: heretotestyou-7858
       TARGET: ${{ (github.event_name == 'pull_request' || inputs.preview) && 'preview' || 'production' }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -88,8 +87,8 @@ jobs:
           else
             pull_flags+=(--git-branch="$PREVIEW_BRANCH")
           fi
-          vercel pull --yes --environment="$TARGET" "${pull_flags[@]}" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
-          vercel build "${build_flags[@]}" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
+          vercel pull --yes --environment="$TARGET" "${pull_flags[@]}" --token "$VERCEL_TOKEN"
+          vercel build "${build_flags[@]}" --token "$VERCEL_TOKEN"
       - name: Notify the development team on WhatsApp
         if: github.event_name == 'pull_request' && vars.WHATSAPP_STATUS_ENABLED == 'true'
         continue-on-error: true
@@ -108,7 +107,7 @@ jobs:
         run: |
           flags=()
           if [[ "$TARGET" == "production" ]]; then flags+=(--prod --skip-domain); fi
-          url=$(vercel deploy --prebuilt "${flags[@]}" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN")
+          url=$(vercel deploy --prebuilt "${flags[@]}" --token "$VERCEL_TOKEN")
           if [[ ! "$url" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app/?$ ]]; then
             echo "::error::Vercel did not return a deployment URL."
             exit 1
@@ -124,7 +123,7 @@ jobs:
         env:
           DEPLOYMENT_URL: ${{ steps.vercel.outputs.url }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel promote "$DEPLOYMENT_URL" --yes --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
+        run: vercel promote "$DEPLOYMENT_URL" --yes --token "$VERCEL_TOKEN"
       - name: Report verified Vercel URL
         env:
           DEPLOYMENT_URL: ${{ steps.vercel.outputs.url }}
