@@ -64,9 +64,11 @@ The reference maps the business lifecycle from capture and registration through 
 
 ## GitHub Actions and Vercel
 
-Pull requests and pushes to `main` run linting, type checks, the Postgres isolation test, and a production build. Passing checks gate Vercel previews for same-repository PRs and production deployments for `main`. Forked PRs run checks only. GitHub Actions controls deployments through `vercel.json`.
+GitHub Actions deploys to `heretotestyou-7858/tiles-project`. CI installs locked dependencies, audits high and critical vulnerabilities, runs lint and type checks, tests Postgres workspace isolation, builds with Node.js 24, and verifies that the production server serves the CRM and its browser assets. Same-repository PRs can deploy previews after CI passes. Forked PRs run checks only.
 
-The repository uses `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as Actions variables and `VERCEL_TOKEN` as an Actions secret. To connect a new Vercel project, create a project-scoped token, configure those three values, and run the **CRM CI/CD** workflow on `main`.
+Pushes to `main` stage a production deployment. GitHub Actions promotes it to the production domain after the Vercel smoke test passes. Use **Run workflow** with the preview option to verify a branch on Vercel before merging. The Vercel Git integration does not deploy independently because `vercel.json` disables automatic Git deployments.
+
+The workflow uses `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as Actions variables and a project-scoped `VERCEL_TOKEN` in each deployment environment. Protected deployments also use `VERCEL_AUTOMATION_BYPASS_SECRET` for smoke tests. The workflow checks the target project before building.
 
 ### Animated status and WhatsApp
 

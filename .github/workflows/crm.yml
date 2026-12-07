@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      preview:
+        description: Deploy a preview from the selected branch
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,10 +29,17 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Smoke test production build
+        run: |
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4315 > "$RUNNER_TEMP/crm-start.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          node .github/scripts/smoke-crm.mjs || { cat "$RUNNER_TEMP/crm-start.log"; exit 1; }
 
   deploy:
     name: Deploy to Vercel
@@ -35,18 +47,21 @@ jobs:
     if: >-
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' && inputs.preview) ||
       (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
-      name: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+      name: ${{ (github.event_name == 'pull_request' || inputs.preview) && 'preview' || 'production' }}
       url: ${{ steps.vercel.outputs.url }}
     concurrency:
-      group: vercel-${{ github.event.pull_request.number || 'production' }}
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+      group: vercel-${{ github.event.pull_request.number || (inputs.preview && github.ref_name) || 'production' }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' || inputs.preview == true }}
     env:
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_SCOPE: heretotestyou-7858
+      TARGET: ${{ (github.event_name == 'pull_request' || inputs.preview) && 'preview' || 'production' }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -55,23 +70,26 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Verify Vercel project
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node .github/scripts/verify-vercel-project.mjs
+      - name: Install Vercel CLI
+        run: npm install --global vercel@68.6.0
       - name: Build for Vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          TARGET: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
-        shell: bash
+          PREVIEW_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
-          for variable in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
-            if [[ -z "${!variable}" ]]; then
-              echo "::error::Configure $variable in the GitHub repository before deploying."
-              exit 1
-            fi
-          done
-          npm install --global vercel@68.6.0
-          flags=()
-          if [[ "$TARGET" == "production" ]]; then flags+=(--prod); fi
-          vercel pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
-          vercel build "${flags[@]}" --token="$VERCEL_TOKEN"
+          pull_flags=()
+          build_flags=()
+          if [[ "$TARGET" == "production" ]]; then
+            build_flags+=(--prod)
+          else
+            pull_flags+=(--git-branch="$PREVIEW_BRANCH")
+          fi
+          vercel pull --yes --environment="$TARGET" "${pull_flags[@]}" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
+          vercel build "${build_flags[@]}" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
       - name: Notify the development team on WhatsApp
         if: github.event_name == 'pull_request' && vars.WHATSAPP_STATUS_ENABLED == 'true'
         continue-on-error: true
@@ -86,14 +104,31 @@ jobs:
         id: vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          TARGET: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
         shell: bash
         run: |
           flags=()
-          if [[ "$TARGET" == "production" ]]; then flags+=(--prod); fi
-          url=$(vercel deploy --prebuilt "${flags[@]}" --token="$VERCEL_TOKEN")
+          if [[ "$TARGET" == "production" ]]; then flags+=(--prod --skip-domain); fi
+          url=$(vercel deploy --prebuilt "${flags[@]}" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN")
+          if [[ ! "$url" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app/?$ ]]; then
+            echo "::error::Vercel did not return a deployment URL."
+            exit 1
+          fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "[Open Vercel deployment]($url)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Smoke test Vercel deployment
+        env:
+          DEPLOYMENT_URL: ${{ steps.vercel.outputs.url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: node .github/scripts/smoke-crm.mjs "$DEPLOYMENT_URL"
+      - name: Promote verified production deployment
+        if: env.TARGET == 'production'
+        env:
+          DEPLOYMENT_URL: ${{ steps.vercel.outputs.url }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel promote "$DEPLOYMENT_URL" --yes --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
+      - name: Report verified Vercel URL
+        env:
+          DEPLOYMENT_URL: ${{ steps.vercel.outputs.url }}
+        run: echo "[Open Vercel deployment]($DEPLOYMENT_URL)" >> "$GITHUB_STEP_SUMMARY"
 
   report:
     name: Report CRM release status
