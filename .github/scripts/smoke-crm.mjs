@@ -48,7 +48,14 @@ async function waitForServer() {
 await waitForServer();
 const html = await page("/");
 assert.match(html, /<title[^>]*>[^<]*Ceramica/i, "Expected the Ceramica page title.");
-assert.match(html, /<h1\b[^>]*>\s*[^<\s]/i, "Expected a rendered CRM page heading.");
+
+const signIn = await page("/sign-in");
+for (const [path, markup] of [["/", html], ["/sign-in", signIn]]) {
+  assert.match(markup, /<h1\b[^>]*>[\s\S]*?CRM for[\s\S]*?tile empires\.<\/span><\/h1>/i, `Expected the CRM headline on ${path}.`);
+  assert.match(markup, /<h2[^>]*>Sign in<\/h2>/i, `Expected sign-in heading on ${path}.`);
+  assert.match(markup, /id="work-email"/, `Expected work email field on ${path}.`);
+  assert.match(markup, /id="password"/, `Expected password field on ${path}.`);
+}
 
 const assets = [...html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+?\.(?:js|css)(?:\?[^"]*)?)"/g)].map((match) => match[1]);
 for (const [extension, contentType] of [["js", /javascript/i], ["css", /text\/css/i]]) {

@@ -1,0 +1,101 @@
+.screen {
+  color-scheme: light;
+  --background: #faf7f3;
+  --foreground: #211914;
+  --card: #fffdfa;
+  --card-foreground: #211914;
+  --muted-foreground: #60524a;
+  --border: #e5dcd4;
+  --input: #ddd1c8;
+  --ring: #a95e45;
+  --auth-mark: #963e27;
+  --auth-accent-start: #9e432a;
+  --auth-accent-end: #8b435e;
+  --auth-glow-top: #f5bf9bbb;
+  --auth-glow-middle: #edb8ac80;
+  --auth-glow-bottom: #dfd3eaaf;
+  --auth-dot: #84564654;
+  --auth-shadow: #4d291b20;
+}
+
+.screen:global(.dark) {
+  color-scheme: dark;
+  --background: #100e0e;
+  --foreground: #faf6f1;
+  --card: #1c1818;
+  --card-foreground: #faf6f1;
+  --muted-foreground: #bfb2ae;
+  --border: #ffffff24;
+  --input: #ffffff27;
+  --ring: #dc9a80;
+  --auth-mark: #ffc6a5;
+  --auth-accent-start: #ffae86;
+  --auth-accent-end: #e4a9cc;
+  --auth-glow-top: #7e4229bd;
+  --auth-glow-middle: #6d313eaa;
+  --auth-glow-bottom: #3b315eaa;
+  --auth-dot: #b68c7970;
+  --auth-shadow: #07040370;
+}
+
+.glow,
+.grid {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.glow {
+  background:
+    radial-gradient(ellipse at 83% 4%, var(--auth-glow-top), transparent 52%),
+    radial-gradient(ellipse at 66% 49%, var(--auth-glow-middle), transparent 57%),
+    radial-gradient(ellipse at 89% 100%, var(--auth-glow-bottom), transparent 51%);
+}
+
+.grid {
+  background: radial-gradient(circle, var(--auth-dot) 0.8px, transparent 1.15px) center / 23px 23px;
+  mask-image: linear-gradient(110deg, transparent 4%, #0006 36%, #000 68%);
+}
+
+.grid:has(canvas[width]) {
+  background: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid:has(canvas[width]) {
+    background: radial-gradient(circle, var(--auth-dot) 0.8px, transparent 1.15px) center / 23px 23px;
+  }
+
+  .grid canvas {
+    visibility: hidden;
+  }
+}
+
+.mark {
+  border-color: color-mix(in oklch, var(--auth-mark) 30%, transparent);
+  background: color-mix(in oklch, var(--auth-mark) 11%, var(--background));
+  color: var(--auth-mark);
+}
+
+.accent {
+  color: var(--auth-accent-start);
+  background: linear-gradient(105deg, var(--auth-accent-start) 16%, var(--auth-accent-end) 96%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.card {
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: 0 0 0 5px color-mix(in oklch, var(--card) 33%, transparent),
+    0 20px 64px -20px var(--auth-shadow);
+}
+
+.field {
+  height: 2.75rem;
+  padding-inline: 0.8rem;
+  opacity: 1;
+  transition: none;
+  background: color-mix(in oklch, var(--card-foreground) 5%, var(--card));
+}
