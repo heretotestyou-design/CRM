@@ -123,7 +123,7 @@ jobs:
         env:
           DEPLOYMENT_URL: ${{ steps.vercel.outputs.url }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel promote "$DEPLOYMENT_URL" --yes --token "$VERCEL_TOKEN"
+        run: node .github/scripts/promote-vercel.mjs
       - name: Report verified Vercel URL
         env:
           DEPLOYMENT_URL: ${{ steps.vercel.outputs.url }}
