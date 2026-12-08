@@ -2,20 +2,16 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { useAppShellPortal } from "@/components/app-shell/app-shell";
 import { Button } from "@/components/ui/button";
-import { DatePicker } from "@/components/ui/date-picker";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Input } from "@/components/ui/input";
-import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FormDialogContent, Textarea, WorkspaceDatePicker } from "@/components/workspace/forms";
 import { dateLabel, money, quoteTotal, salesStages, subtotal, type Lead, type Quote, type QuoteItem, type Stage } from "./sales-data";
 
 export const primaryButton = "h-10 px-4 font-semibold";
 export const fieldClass = "h-10 rounded-md border-input bg-background px-3";
-const textareaClass = "min-h-20 rounded-md border border-input bg-background p-3 focus-visible:border-ring focus-visible:outline-ring";
 
 export function LeadForm({ lead, today, onSave }: { lead?: Lead; today: string; onSave: (lead: Omit<Lead, "id">) => void }) {
-  const portal = useAppShellPortal();
   const [stage, setStage] = useState<Stage>(lead?.stage ?? "New");
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -30,11 +26,10 @@ export function LeadForm({ lead, today, onSave }: { lead?: Lead; today: string; 
   }
 
   return (
-    <DialogContent container={portal} className="max-h-[90dvh] overflow-y-auto p-6 sm:max-w-xl">
-      <DialogHeader>
-        <DialogTitle className="text-xl font-semibold">{lead ? lead.name : "Add lead"}</DialogTitle>
-        <DialogDescription>{lead ? `${lead.id} · ${lead.project}` : "Add an enquiry to your personal lead list."}</DialogDescription>
-      </DialogHeader>
+    <FormDialogContent
+      title={lead ? lead.name : "Add lead"}
+      description={lead ? `${lead.id} · ${lead.project}` : "Add an enquiry to your personal lead list."}
+    >
       {lead && (
         <div className="flex flex-wrap gap-2">
           {lead.phone && <Button asChild variant="outline"><a href={`tel:${lead.phone.replace(/[^+\d]/g, "")}`}>Call</a></Button>}
@@ -58,29 +53,20 @@ export function LeadForm({ lead, today, onSave }: { lead?: Lead; today: string; 
               {salesStages.map((option) => <option key={option}>{option}</option>)}
             </NativeSelect>
           </label>
-          <div className="grid gap-1.5">
-            <label htmlFor="lead-follow-up" className="font-medium">Follow-up date</label>
-            <DatePicker
-              id="lead-follow-up"
-              name="followUp"
-              defaultValue={lead?.followUp ?? today}
-              today={today}
-              container={portal}
-              calendarLabel="Follow-up calendar"
-            />
-          </div>
+          <Field label="Follow-up date">
+            <WorkspaceDatePicker name="followUp" defaultValue={lead?.followUp ?? today} today={today} calendarLabel="Follow-up calendar" />
+          </Field>
           <label className="grid gap-1.5 font-medium">Next action<Input className={fieldClass} name="nextAction" defaultValue={lead?.nextAction} /></label>
         </div>
         <div className="grid gap-1.5 font-medium">
           <label htmlFor="lead-notes">Notes</label>
-          <textarea id="lead-notes" className={textareaClass} name="notes" defaultValue={lead?.notes} />
+          <Textarea id="lead-notes" name="notes" defaultValue={lead?.notes} />
         </div>
         {stage === "Lost" && (
           <div className="grid gap-1.5 font-medium">
             <label htmlFor="lead-reason-lost">Reason lost</label>
-            <textarea
+            <Textarea
               id="lead-reason-lost"
-              className={textareaClass}
               name="lostReason"
               defaultValue={lead?.lostReason}
               required
@@ -93,14 +79,13 @@ export function LeadForm({ lead, today, onSave }: { lead?: Lead; today: string; 
         )}
         <Button type="submit" className={`${primaryButton} justify-self-end`}>{lead ? "Save changes" : "Add lead"}</Button>
       </form>
-    </DialogContent>
+    </FormDialogContent>
   );
 }
 
 type DraftItem = QuoteItem & { key: number };
 
 export function QuoteForm({ leads, onSave }: { leads: Lead[]; onSave: (quote: Omit<Quote, "id" | "date">) => void }) {
-  const portal = useAppShellPortal();
   const [items, setItems] = useState<DraftItem[]>([{ key: 0, description: "", quantity: 1, rate: 0 }]);
   const [nextKey, setNextKey] = useState(1);
   const [discount, setDiscount] = useState(0);
@@ -120,11 +105,7 @@ export function QuoteForm({ leads, onSave }: { leads: Lead[]; onSave: (quote: Om
   }
 
   return (
-    <DialogContent container={portal} className="max-h-[90dvh] overflow-y-auto p-6 sm:max-w-2xl">
-      <DialogHeader>
-        <DialogTitle className="text-xl font-semibold">New quotation</DialogTitle>
-        <DialogDescription>Build a quotation for one of your leads. Sales Persons can apply up to 5% off.</DialogDescription>
-      </DialogHeader>
+    <FormDialogContent title="New quotation" description="Build a quotation for one of your leads. Sales Persons can apply up to 5% off." className="sm:max-w-2xl">
       <form onSubmit={submit} className="grid gap-4">
         <div className="grid gap-1.5 font-medium">
           <label htmlFor="quotation-lead">Lead</label>
@@ -163,7 +144,7 @@ export function QuoteForm({ leads, onSave }: { leads: Lead[]; onSave: (quote: Om
         </div>
         <Button type="submit" className={`${primaryButton} justify-self-end`}>Save quotation</Button>
       </form>
-    </DialogContent>
+    </FormDialogContent>
   );
 }
 

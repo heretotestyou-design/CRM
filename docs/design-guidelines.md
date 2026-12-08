@@ -19,3 +19,17 @@ For surfaces directly manipulated by dragging, track the pointer and use a criti
 ## Review
 
 Check desktop and mobile layouts, keyboard focus, rapid reversal, reduced motion, reduced transparency, and increased contrast. The production sign-in at `/` and `/sign-in` is the first reference implementation.
+
+## Workspace component reference
+
+Open `/test/components` to try the shared components in both themes. The App Shell preview at `/test/components/app-shell` covers the desktop sidebar, mobile drawer, and skeletons. The role picker at `/test/workspaces` opens each workflow with sample data.
+
+| Module | Role in the UI |
+| --- | --- |
+| `src/components/ui` | shadcn primitives, including form inputs, native selects, calendar, dialog, sheet, and table |
+| `src/components/app-shell` | Responsive workspace navigation, appearance, overlay portal, and loading skeletons |
+| `src/components/workspace/presentation.tsx` | Page headings, panels, metric cards, status tones, empty states, and feedback |
+| `src/components/workspace/data-table.tsx` | Search, filters, sortable columns, pagination, and record counts |
+| `src/components/workspace/forms.tsx` | Accessible form labels, text areas, themed date selection, reusable dialogs, and submit actions |
+
+Keep workflow state and status-to-tone mappings in the feature that owns them. Pass display values and callbacks to shared components so role rules stay in the feature layer.

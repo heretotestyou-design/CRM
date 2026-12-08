@@ -1,18 +1,16 @@
 "use client";
 
 import {
-  CalendarClock, CalendarDays, CircleCheck, FileText, Inbox,
-  ListFilter, Plus, Search, UsersRound,
+  CalendarClock, CalendarDays, FileText, Inbox, Plus, UsersRound,
 } from "lucide-react";
 import { useState } from "react";
 import { flushSync } from "react-dom";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { FilterTabs, SearchField } from "@/components/workspace/data-table";
+import { Heading, Metric, Notice, Status, type Tone } from "@/components/workspace/presentation";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { cn } from "@/lib/utils";
 import { createSampleData, dateLabel, money, quoteTotal, salesStages, type Lead, type Quote, type Stage } from "./sales-data";
 import { LeadForm, primaryButton, QuoteDocument, QuoteForm } from "./sales-forms";
 
@@ -23,17 +21,17 @@ type Window = { kind: "lead"; id?: string } | { kind: "quote" };
 
 const filters: Filter[] = ["All leads", "New", "In progress", "Quoted"];
 
-const stageColors: Record<Stage, string> = {
-  New: "text-[light-dark(#1d4ed8,#93c5fd)] bg-[light-dark(#eff6ff,#172534)] border-[light-dark(#bfdbfe,#2b4668)]",
-  Contacted: "text-[light-dark(#0e7490,#67e8f9)] bg-[light-dark(#ecfeff,#132a30)] border-[light-dark(#a5f3fc,#254b55)]",
-  Qualified: "text-[light-dark(#6d28d9,#c4b5fd)] bg-[light-dark(#f5f3ff,#251e33)] border-[light-dark(#ddd6fe,#49376b)]",
-  Quoted: "text-[light-dark(#92400e,#fbbf24)] bg-[light-dark(#fffbeb,#2c2415)] border-[light-dark(#fde68a,#544421)]",
-  Won: "text-[light-dark(#047857,#34d399)] bg-[light-dark(#ecfdf5,#152c24)] border-[light-dark(#a7f3d0,#285342)]",
-  Lost: "text-[light-dark(#be123c,#fda4af)] bg-[light-dark(#fff1f2,#2c1b23)] border-[light-dark(#fecdd3,#5b3144)]",
+const stageTones: Record<Stage, Tone> = {
+  New: "blue",
+  Contacted: "cyan",
+  Qualified: "violet",
+  Quoted: "amber",
+  Won: "green",
+  Lost: "red",
 };
 
 function StageBadge({ stage }: { stage: Stage }) {
-  return <Badge variant="outline" className={cn("gap-1.5 rounded-md", stageColors[stage])}><span aria-hidden="true" className="size-1.5 rounded-full bg-current" />{stage}</Badge>;
+  return <Status tone={stageTones[stage]}>{stage}</Status>;
 }
 
 function isActive(lead: Lead) {
@@ -141,40 +139,28 @@ export function SalesWorkspace({ today }: { today: string }) {
   }
 
   const metrics = [
-    { label: "Assigned leads", value: leads.length, icon: UsersRound, theme: "bg-secondary text-primary" },
-    { label: "New assignments", value: assigned.length, icon: Inbox, theme: "bg-sky-500/10 text-foreground" },
-    { label: "Follow-ups due", value: due.length, icon: CalendarClock, theme: "bg-amber-500/15 text-foreground" },
-    { label: "Open quotations", value: leads.filter((lead) => lead.stage === "Quoted").length, icon: FileText, theme: "bg-violet-500/10 text-foreground" },
+    { label: "Assigned leads", value: leads.length, icon: UsersRound, tone: "neutral" as const },
+    { label: "New assignments", value: assigned.length, icon: Inbox, tone: "blue" as const },
+    { label: "Follow-ups due", value: due.length, icon: CalendarClock, tone: "amber" as const },
+    { label: "Open quotations", value: leads.filter((lead) => lead.stage === "Quoted").length, icon: FileText, tone: "violet" as const },
   ];
 
   return (
     <>
       <div className="mx-auto grid max-w-[1470px] gap-6 px-4 py-6 sm:px-6 sm:py-8 print:hidden">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{view}</h1>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">{currentView.description}</p>
-          </div>
+        <Heading title={view} description={currentView.description}>
           {view === "Quotations"
             ? <Button className={primaryButton} onClick={() => setDialog({ kind: "quote" })}><Plus /> New quotation</Button>
             : <Button className={primaryButton} onClick={() => setDialog({ kind: "lead" })}><Plus /> Add lead</Button>}
-        </div>
+        </Heading>
 
-        {notice?.view === view && <p role="status" className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-foreground"><CircleCheck aria-hidden="true" className="size-4" />{notice.message}</p>}
+        {notice?.view === view && <Notice>{notice.message}</Notice>}
 
         {view === "My leads" && (
           <>
             <section aria-label="Lead overview" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-              {metrics.map((metric) => (
-                <Card key={metric.label} className="gap-0 p-4 ring-border">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">{metric.label}</p>
-                      <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{metric.value}</p>
-                    </div>
-                    <span className={`hidden size-10 shrink-0 place-items-center rounded-lg sm:grid ${metric.theme}`}><metric.icon aria-hidden="true" className="size-[18px]" /></span>
-                  </div>
-                </Card>
+              {metrics.map(({ label, value, icon: Icon, tone }) => (
+                <Metric key={label} name={label} value={value} icon={<Icon aria-hidden="true" />} tone={tone} />
               ))}
             </section>
 
@@ -183,18 +169,9 @@ export function SalesWorkspace({ today }: { today: string }) {
                 <CardHeader className="gap-4 px-5 pt-5 pb-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <CardTitle className="text-lg font-semibold">Assigned to me</CardTitle>
-                    <label className="relative w-full sm:w-52">
-                      <Search aria-hidden="true" className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                      <Input type="search" aria-label="Search my leads" placeholder="Search leads" className="h-9 pl-9" value={search} onChange={(event) => setSearch(event.target.value)} />
-                    </label>
+                    <SearchField label="Search my leads" placeholder="Search leads" value={search} onChange={setSearch} />
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5" aria-label="Filter leads">
-                    <ListFilter aria-hidden="true" className="mr-1 size-4 text-muted-foreground" />
-                    {filters.map((item) => (
-                      <Button type="button" key={item} variant="ghost" size="sm" aria-pressed={filter === item} onClick={() => setFilter(item)}
-                        className={cn("h-8 px-2.5 text-muted-foreground", filter === item && "bg-secondary font-semibold text-primary hover:bg-accent")}>{item}</Button>
-                    ))}
-                  </div>
+                  <FilterTabs label="Filter leads" selected={filter} onChange={setFilter} options={filters.map((id) => ({ id, label: id }))} />
                 </CardHeader>
                 <LeadTable leads={visibleLeads} today={today} onOpen={openLead} />
                 <p aria-live="polite" className="border-t px-5 py-3 text-xs font-medium text-muted-foreground">{visibleLeads.length} of {leads.length} leads</p>
@@ -226,7 +203,7 @@ export function SalesWorkspace({ today }: { today: string }) {
               {followUps.map((lead) => (
                 <div className="flex flex-wrap items-center justify-between gap-3 py-4" key={lead.id}>
                   <div><p className="font-semibold">{lead.name}</p><p className="mt-1 text-muted-foreground">{lead.nextAction || "Follow up with customer"}</p></div>
-                  <div className="flex items-center gap-3"><Badge variant="outline">{lead.followUp === today ? "Today" : dateLabel(lead.followUp)}</Badge><Button variant="outline" onClick={() => openLead(lead.id)}>Open lead</Button></div>
+                  <div className="flex items-center gap-3"><Status tone={lead.followUp === today ? "amber" : "neutral"}>{lead.followUp === today ? "Today" : dateLabel(lead.followUp)}</Status><Button variant="outline" onClick={() => openLead(lead.id)}>Open lead</Button></div>
                 </div>
               ))}
               {!followUps.length && <p className="py-5 text-muted-foreground">No follow-ups scheduled.</p>}

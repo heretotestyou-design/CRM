@@ -1,0 +1,32 @@
+.role-preview {
+  --crm-chart-blue: light-dark(#2563eb, #60a5fa);
+  --crm-chart-green: light-dark(#047857, #34d399);
+  --crm-chart-violet: light-dark(#7c3aed, #a78bfa);
+  --crm-chart-red: light-dark(#be123c, #fb7185);
+}
+
+.role-preview .leaflet-container {
+  background: var(--secondary);
+}
+
+.role-preview .leaflet-bar a,
+.role-preview .leaflet-popup-content-wrapper,
+.role-preview .leaflet-popup-tip {
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.role-preview .leaflet-bar a:hover {
+  background: var(--secondary);
+}
+
+.role-preview .ceramica-site-pin {
+  display: grid;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #1d4ed8;
+  color: white;
+  font: 600 13px system-ui, sans-serif;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 24%);
+}
