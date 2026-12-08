@@ -7,8 +7,7 @@ html:has(.app-shell.sales-shell[data-shell-active]) {
   --card: light-dark(#fff, #1a1919);
   --sidebar: light-dark(#f4f1ed, #181616);
   --border: light-dark(#e7e1da, #302a27);
-  --sidebar-accent: light-dark(#ede2d8, #332722);
-  --sidebar-accent-foreground: light-dark(#683d27, #f7c9a8);
+  --sidebar-accent: light-dark(#e9e7e4, #292828);
   --sales-highlight: light-dark(#8a4f30, #efbc96);
 }
 
@@ -22,7 +21,8 @@ html:has(.app-shell.sales-shell[data-shell-active]) {
 }
 
 .sales-shell [data-shell-item][aria-current="page"] {
-  box-shadow: inset 2px 0 0 var(--sales-highlight);
+  background-color: var(--sidebar-accent);
+  border-color: light-dark(#d9d6d2, #3a3838);
 }
 
 .sales-shell .sales-sample-badge {
